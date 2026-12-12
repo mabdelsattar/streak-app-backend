@@ -63,6 +63,7 @@ try
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ICurrentUserAccessor, CurrentUserAccessor>();
+    builder.Services.AddSingleton<StreakPlatform.Application.Interfaces.IIdentityAdmin, FirebaseIdentityAdmin>();
     builder.Services.AddControllers()
         .AddJsonOptions(o =>
         {
@@ -74,8 +75,11 @@ try
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
 
-    var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-                      ?? new[] { "http://localhost:4200" };
+    // Browsers send Origin without a trailing slash; a configured "https://x/" would never match.
+    var corsOrigins = (builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                      ?? new[] { "http://localhost:4200" })
+        .Select(o => o.Trim().TrimEnd('/'))
+        .ToArray();
     builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
         p.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod()));
 

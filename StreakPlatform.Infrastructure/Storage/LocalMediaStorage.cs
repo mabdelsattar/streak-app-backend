@@ -67,6 +67,14 @@ public class LocalMediaStorage : IMediaStorage
             ExpiresAt: DateTime.UtcNow.AddMinutes(10)));
     }
 
+    public Task DeleteUserMediaAsync(Guid userId, CancellationToken ct = default)
+    {
+        var userPath = Path.Combine(_env.ContentRootPath, _options.MediaStorageDirectory, userId.ToString());
+        if (Directory.Exists(userPath))
+            Directory.Delete(userPath, recursive: true);
+        return Task.CompletedTask;
+    }
+
     private void ValidateUpload(string contentType, long sizeBytes)
     {
         if (sizeBytes <= 0)

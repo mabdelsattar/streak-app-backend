@@ -32,6 +32,17 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Me(CancellationToken ct) =>
         Ok(await _users.GetProfileAsync(_current.FirebaseUid, ct));
 
+    /// <summary>
+    /// Permanently deletes the caller's account, all their data and media, and their Firebase identity.
+    /// Required by App Store guideline 5.1.1(v) and Google Play's account deletion policy.
+    /// </summary>
+    [HttpDelete("me")]
+    public async Task<IActionResult> DeleteAccount(CancellationToken ct)
+    {
+        await _users.DeleteAccountAsync(_current.FirebaseUid, ct);
+        return NoContent();
+    }
+
     /// <summary>Logout is fully client-side with Firebase; this endpoint is kept for API parity.</summary>
     [HttpPost("logout")]
     public IActionResult Logout() => NoContent();

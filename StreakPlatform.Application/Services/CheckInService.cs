@@ -43,7 +43,7 @@ public class CheckInService : ICheckInService
         _options = options.Value;
     }
 
-    public async Task<CheckInResultDto> RecordAsync(string firebaseUid, Guid streakId, CheckInRequest req, CancellationToken ct = default)
+    public async Task<CheckInResultDto> RecordAsync(string firebaseUid, Guid streakId, CheckInRequest req, bool allowZeroBalance = false, CancellationToken ct = default)
     {
         var user = await _users.GetByFirebaseUidAsync(firebaseUid, ct)
             ?? throw new NotFoundException("User not initialized.");
@@ -76,7 +76,7 @@ public class CheckInService : ICheckInService
             throw new ConflictException("Already checked in today.");
 
         // Debt is auto-settled on login. If balance still reached 0 the user must top up before continuing.
-        if (user.PointsBalance <= 0)
+        if (user.PointsBalance <= 0 && !allowZeroBalance)
             throw new ConflictException("insufficient_points: Your balance is 0. Buy points to continue participating.");
 
         var existingCheckIns = await _checkIns.GetUserDatesAsync(user.Id, streakId, ct);
@@ -174,7 +174,7 @@ public class CheckInService : ICheckInService
         if (!await _participants.IsActiveAsync(user.Id, streakId, ct))
             throw new ForbiddenException("You are not a participant of this streak.");
 
-        var rows = await _checkIns.GetFeedAsync(streakId, Math.Clamp(take, 1, 100), Math.Max(skip, 0), ct);
+        var rows = await _checkIns.GetFeedAsync(streakId, user.Id, Math.Clamp(take, 1, 100), Math.Max(skip, 0), ct);
         if (rows.Count == 0) return Array.Empty<CheckInFeedItemDto>();
 
         var ids = rows.Select(r => r.CheckIn.Id).ToList();

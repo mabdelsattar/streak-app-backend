@@ -14,7 +14,8 @@ public interface ICheckInRepository
 
     /// <summary>
     /// Returns recent check-ins (with note or media) for a streak, paired with the author's display name.
+    /// Excludes hidden check-ins (except the viewer's own), authors the viewer blocked, and check-ins the viewer reported.
     /// </summary>
     Task<IReadOnlyList<(CheckIn CheckIn, string DisplayName)>> GetFeedAsync(
-        Guid streakId, int take, int skip, CancellationToken ct = default);
+        Guid streakId, Guid viewerUserId, int take, int skip, CancellationToken ct = default);
 }

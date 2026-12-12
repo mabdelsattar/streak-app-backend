@@ -12,6 +12,9 @@ public class CheckIn
     public string? MediaContentType { get; set; }
     public int? MediaDurationSeconds { get; set; }
 
+    /// <summary>Hidden from feeds after enough distinct users report it.</summary>
+    public bool IsHidden { get; set; }
+
     public User User { get; set; } = null!;
     public Streak Streak { get; set; } = null!;
     public ICollection<CheckInReaction> Reactions { get; set; } = new List<CheckInReaction>();

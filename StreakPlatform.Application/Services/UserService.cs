@@ -11,6 +11,9 @@ public class UserService : IUserService
     private readonly IUserRepository _users;
     private readonly IPointsTransactionRepository _txs;
     private readonly IMissedDayRecoveryService _recovery;
+    private readonly IAccountDataRepository _accountData;
+    private readonly IMediaStorage _media;
+    private readonly IIdentityAdmin _identity;
     private readonly IUnitOfWork _uow;
     private readonly AppOptions _options;
 
@@ -18,12 +21,18 @@ public class UserService : IUserService
         IUserRepository users,
         IPointsTransactionRepository txs,
         IMissedDayRecoveryService recovery,
+        IAccountDataRepository accountData,
+        IMediaStorage media,
+        IIdentityAdmin identity,
         IUnitOfWork uow,
         IOptions<AppOptions> options)
     {
         _users = users;
         _txs = txs;
         _recovery = recovery;
+        _accountData = accountData;
+        _media = media;
+        _identity = identity;
         _uow = uow;
         _options = options.Value;
     }
@@ -80,6 +89,19 @@ public class UserService : IUserService
         var user = await _users.GetByFirebaseUidAsync(firebaseUid, ct)
             ?? throw new NotFoundException("User not initialized. Call /api/auth/initialize first.");
         return Map(user, user.PointsBalance, user.PointsBalance <= 0);
+    }
+
+    public async Task DeleteAccountAsync(string firebaseUid, CancellationToken ct = default)
+    {
+        // Media goes first: once the user row is gone a retry can no longer find the media folder.
+        var user = await _users.GetByFirebaseUidAsync(firebaseUid, ct);
+        if (user is not null)
+        {
+            await _media.DeleteUserMediaAsync(user.Id, ct);
+            await _accountData.DeleteUserAndDataAsync(user.Id, ct);
+        }
+
+        await _identity.DeleteUserAsync(firebaseUid, ct);
     }
 
     private static string FallbackDisplayName(string email)

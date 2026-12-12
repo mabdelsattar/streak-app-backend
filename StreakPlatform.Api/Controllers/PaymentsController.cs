@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using StreakPlatform.Api.Auth;
+using StreakPlatform.Application.Common;
 using StreakPlatform.Application.DTOs;
 using StreakPlatform.Application.Interfaces;
 
@@ -24,8 +25,14 @@ public class PaymentsController : ControllerBase
 
     /// <summary>Buy a points pack. Mock provider always succeeds.</summary>
     [HttpPost("purchase")]
-    public async Task<IActionResult> Purchase([FromBody] PurchaseRequest req, CancellationToken ct) =>
-        Ok(await _payments.PurchaseAsync(_current.FirebaseUid, req.PackId, ct));
+    public async Task<IActionResult> Purchase([FromBody] PurchaseRequest req, CancellationToken ct)
+    {
+        // App Store / Google Play require their own billing for digital goods inside the store apps.
+        if (_current.IsNativeApp)
+            throw new ForbiddenException("purchases_unavailable: Purchases are not available in the mobile app.");
+
+        return Ok(await _payments.PurchaseAsync(_current.FirebaseUid, req.PackId, ct));
+    }
 
     /// <summary>List the user's past purchases (receipts).</summary>
     [HttpGet("history")]

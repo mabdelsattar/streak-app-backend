@@ -47,6 +47,9 @@ public class AppOptions
     // Payments (mock by default)
     public PaymentsOptions Payments { get; set; } = new();
 
+    // User-generated content reports
+    public ModerationOptions Moderation { get; set; } = new();
+
     // Media
     public long MaxMediaSizeBytes { get; set; } = 5 * 1024 * 1024;       // 5 MB images (default)
     public long MaxAudioSizeBytes { get; set; } = 10 * 1024 * 1024;      // 10 MB audio
@@ -84,6 +87,12 @@ public class TextValidationOptions
     public string Provider { get; set; } = "Mock";        // "Mock" | "Gemini"
     public string GeminiApiKey { get; set; } = "";
     public string GeminiModel { get; set; } = "gemini-2.0-flash";
+}
+
+public class ModerationOptions
+{
+    /// <summary>Distinct reporters needed to auto-hide a check-in or public streak. 0 disables auto-hiding.</summary>
+    public int AutoHideReportThreshold { get; set; } = 3;
 }
 
 public class PaymentsOptions

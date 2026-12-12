@@ -25,4 +25,7 @@ public interface IMediaStorage
         string contentType,
         long sizeBytes,
         CancellationToken ct = default);
+
+    /// <summary>Deletes every file uploaded by the user. No-op when there are none.</summary>
+    Task DeleteUserMediaAsync(Guid userId, CancellationToken ct = default);
 }

@@ -12,7 +12,8 @@ public interface IStreakRepository
     Task AddAsync(Streak streak, CancellationToken ct = default);
 
     /// <summary>
-    /// Returns public streaks the user is NOT already a participant of.
+    /// Returns public streaks the user is NOT already a participant of, excluding hidden streaks,
+    /// streaks created by users they blocked, and streaks they reported.
     /// Search is a case-insensitive contains-match on streak name (optional).
     /// </summary>
     Task<IReadOnlyList<Streak>> GetPublicForDiscoveryAsync(

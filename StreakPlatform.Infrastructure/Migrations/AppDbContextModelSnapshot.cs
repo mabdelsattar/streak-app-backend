@@ -34,6 +34,9 @@ namespace StreakPlatform.Infrastructure.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("bit");
+
                     b.Property<string>("MediaContentType")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -98,6 +101,49 @@ namespace StreakPlatform.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("CheckInReactions");
+                });
+
+            modelBuilder.Entity("StreakPlatform.Domain.Entities.ContentReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("Reason")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ReportedUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ReporterUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TargetType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.HasIndex("TargetType", "TargetId");
+
+                    b.HasIndex("ReporterUserId", "TargetType", "TargetId")
+                        .IsUnique();
+
+                    b.ToTable("ContentReports");
                 });
 
             modelBuilder.Entity("StreakPlatform.Domain.Entities.Participant", b =>
@@ -240,6 +286,9 @@ namespace StreakPlatform.Infrastructure.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
 
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsPublic")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -348,6 +397,31 @@ namespace StreakPlatform.Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("StreakPlatform.Domain.Entities.UserBlock", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BlockedUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BlockerUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BlockedUserId");
+
+                    b.HasIndex("BlockerUserId", "BlockedUserId")
+                        .IsUnique();
+
+                    b.ToTable("UserBlocks");
+                });
+
             modelBuilder.Entity("StreakPlatform.Domain.Entities.CheckIn", b =>
                 {
                     b.HasOne("StreakPlatform.Domain.Entities.Streak", "Streak")
@@ -384,6 +458,17 @@ namespace StreakPlatform.Infrastructure.Migrations
                     b.Navigation("CheckIn");
 
                     b.Navigation("Reactor");
+                });
+
+            modelBuilder.Entity("StreakPlatform.Domain.Entities.ContentReport", b =>
+                {
+                    b.HasOne("StreakPlatform.Domain.Entities.User", "Reporter")
+                        .WithMany("Reports")
+                        .HasForeignKey("ReporterUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Reporter");
                 });
 
             modelBuilder.Entity("StreakPlatform.Domain.Entities.Participant", b =>
@@ -457,6 +542,25 @@ namespace StreakPlatform.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("StreakPlatform.Domain.Entities.UserBlock", b =>
+                {
+                    b.HasOne("StreakPlatform.Domain.Entities.User", "Blocked")
+                        .WithMany()
+                        .HasForeignKey("BlockedUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("StreakPlatform.Domain.Entities.User", "Blocker")
+                        .WithMany("Blocks")
+                        .HasForeignKey("BlockerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Blocked");
+
+                    b.Navigation("Blocker");
+                });
+
             modelBuilder.Entity("StreakPlatform.Domain.Entities.CheckIn", b =>
                 {
                     b.Navigation("Reactions");
@@ -471,6 +575,8 @@ namespace StreakPlatform.Infrastructure.Migrations
 
             modelBuilder.Entity("StreakPlatform.Domain.Entities.User", b =>
                 {
+                    b.Navigation("Blocks");
+
                     b.Navigation("CheckIns");
 
                     b.Navigation("CreatedStreaks");
@@ -484,6 +590,8 @@ namespace StreakPlatform.Infrastructure.Migrations
                     b.Navigation("Purchases");
 
                     b.Navigation("Reactions");
+
+                    b.Navigation("Reports");
                 });
 #pragma warning restore 612, 618
         }

@@ -15,6 +15,8 @@ public class AppDbContext : DbContext
     public DbSet<PointsTransaction> PointsTransactions => Set<PointsTransaction>();
     public DbSet<CheckInReaction> CheckInReactions => Set<CheckInReaction>();
     public DbSet<PointsPurchase> PointsPurchases => Set<PointsPurchase>();
+    public DbSet<ContentReport> ContentReports => Set<ContentReport>();
+    public DbSet<UserBlock> UserBlocks => Set<UserBlock>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -137,6 +139,35 @@ public class AppDbContext : DbContext
                 .WithMany(u => u.Purchases)
                 .HasForeignKey(x => x.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<ContentReport>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Details).HasMaxLength(500);
+            e.HasIndex(x => new { x.TargetType, x.TargetId });
+            e.HasIndex(x => new { x.ReporterUserId, x.TargetType, x.TargetId }).IsUnique();
+            e.HasIndex(x => new { x.Status, x.CreatedAt });
+            e.HasOne(x => x.Reporter)
+                .WithMany(u => u.Reports)
+                .HasForeignKey(x => x.ReporterUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<UserBlock>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.BlockerUserId, x.BlockedUserId }).IsUnique();
+            e.HasIndex(x => x.BlockedUserId);
+            e.HasOne(x => x.Blocker)
+                .WithMany(u => u.Blocks)
+                .HasForeignKey(x => x.BlockerUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            // SQL Server rejects two cascading paths from Users; account deletion removes these rows explicitly.
+            e.HasOne(x => x.Blocked)
+                .WithMany()
+                .HasForeignKey(x => x.BlockedUserId)
+                .OnDelete(DeleteBehavior.NoAction);
         });
     }
 }

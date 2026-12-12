@@ -80,6 +80,13 @@ public class GcsMediaStorage : IMediaStorage
             ExpiresAt: DateTime.UtcNow.Add(ttl)));
     }
 
+    public async Task DeleteUserMediaAsync(Guid userId, CancellationToken ct = default)
+    {
+        var objects = _storage.ListObjectsAsync(_options.Gcs.BucketName, $"{userId}/");
+        await foreach (var obj in objects.WithCancellation(ct))
+            await _storage.DeleteObjectAsync(obj, cancellationToken: ct);
+    }
+
     private (string ObjectName, string Extension) NewObjectKey(Guid userId, string kind, string contentType)
     {
         var ext = ExtensionFor(contentType);

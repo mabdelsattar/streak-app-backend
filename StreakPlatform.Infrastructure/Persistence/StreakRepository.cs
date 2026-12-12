@@ -41,7 +41,12 @@ public class StreakRepository : IStreakRepository
             .Include(s => s.Participants)
             .Include(s => s.Creator)
             .Where(s => s.IsPublic
-                        && !s.Participants.Any(p => p.UserId == currentUserId));
+                        && !s.IsHidden
+                        && !s.Participants.Any(p => p.UserId == currentUserId)
+                        && !_db.UserBlocks.Any(b => b.BlockerUserId == currentUserId && b.BlockedUserId == s.CreatedBy)
+                        && !_db.ContentReports.Any(r => r.ReporterUserId == currentUserId
+                                                        && r.TargetType == ReportTargetType.Streak
+                                                        && r.TargetId == s.Id));
 
         if (!string.IsNullOrWhiteSpace(search))
         {

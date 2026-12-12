@@ -20,7 +20,7 @@ public class CheckInsController : ControllerBase
 
     [HttpPost("check-ins")]
     public async Task<IActionResult> Record(Guid streakId, [FromBody] CheckInRequest? req, CancellationToken ct) =>
-        Ok(await _checkIns.RecordAsync(_current.FirebaseUid, streakId, req ?? new CheckInRequest(), ct));
+        Ok(await _checkIns.RecordAsync(_current.FirebaseUid, streakId, req ?? new CheckInRequest(), _current.IsNativeApp, ct));
 
     [HttpGet("check-ins/today")]
     public async Task<IActionResult> Today(Guid streakId, CancellationToken ct) =>

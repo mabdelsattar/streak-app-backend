@@ -50,10 +50,15 @@ public class CheckInRepository : ICheckInRepository
             .ToListAsync(ct);
 
     public async Task<IReadOnlyList<(CheckIn CheckIn, string DisplayName)>> GetFeedAsync(
-        Guid streakId, int take, int skip, CancellationToken ct = default)
+        Guid streakId, Guid viewerUserId, int take, int skip, CancellationToken ct = default)
     {
         var rows = await _db.CheckIns
             .Where(c => c.StreakId == streakId && (c.Note != null || c.MediaUrl != null))
+            .Where(c => !c.IsHidden || c.UserId == viewerUserId)
+            .Where(c => !_db.UserBlocks.Any(b => b.BlockerUserId == viewerUserId && b.BlockedUserId == c.UserId))
+            .Where(c => !_db.ContentReports.Any(r => r.ReporterUserId == viewerUserId
+                                                    && r.TargetType == ReportTargetType.CheckIn
+                                                    && r.TargetId == c.Id))
             .OrderByDescending(c => c.CreatedAt)
             .Skip(skip)
             .Take(take)

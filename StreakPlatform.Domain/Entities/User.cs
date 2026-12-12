@@ -17,4 +17,6 @@ public class User
     public ICollection<PointsTransaction> PointsTransactions { get; set; } = new List<PointsTransaction>();
     public ICollection<CheckInReaction> Reactions { get; set; } = new List<CheckInReaction>();
     public ICollection<PointsPurchase> Purchases { get; set; } = new List<PointsPurchase>();
+    public ICollection<ContentReport> Reports { get; set; } = new List<ContentReport>();
+    public ICollection<UserBlock> Blocks { get; set; } = new List<UserBlock>();
 }

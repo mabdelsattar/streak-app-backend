@@ -38,6 +38,8 @@ public static class DependencyInjection
         services.AddScoped<IPointsTransactionRepository, PointsTransactionRepository>();
         services.AddScoped<IReactionRepository, ReactionRepository>();
         services.AddScoped<IPointsPurchaseRepository, PointsPurchaseRepository>();
+        services.AddScoped<IModerationRepository, ModerationRepository>();
+        services.AddScoped<IAccountDataRepository, AccountDataRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // Helpers
@@ -60,6 +62,7 @@ public static class DependencyInjection
         services.AddScoped<IPointsService, PointsService>();
         services.AddScoped<IMissedDayRecoveryService, MissedDayRecoveryService>();
         services.AddScoped<IReactionService, ReactionService>();
+        services.AddScoped<IModerationService, ModerationService>();
 
         // Payments (mock by default; swap IPaymentProvider for Stripe etc. later)
         services.AddSingleton<IPaymentProvider, MockPaymentProvider>();

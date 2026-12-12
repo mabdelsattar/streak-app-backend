@@ -12,6 +12,9 @@ public class Streak
     public bool IsPublic { get; set; }
     public DateTime CreatedAt { get; set; }
 
+    /// <summary>Hidden from public discovery after enough distinct users report it.</summary>
+    public bool IsHidden { get; set; }
+
     public User Creator { get; set; } = null!;
     public ICollection<Participant> Participants { get; set; } = new List<Participant>();
     public ICollection<CheckIn> CheckIns { get; set; } = new List<CheckIn>();
